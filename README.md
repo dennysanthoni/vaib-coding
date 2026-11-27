@@ -37,7 +37,7 @@ Consulta la [referencia de errores de PostgREST](https://supabase.com/docs/guide
 | `src/features/map/` | Mapa interactivo y futuras capas de recorridos. |
 | `src/features/routes/` | Consulta por origen y destino y búsqueda de líneas cercanas. |
 | `src/features/blocks/` | Gestión y visualización de bloqueos de vías. |
-| `src/lib/` | Integraciones compartidas, incluido el cliente de Supabase. |
+| `src/lib/services/` | Servicios de transporte, bloqueos, Realtime y autenticación. |
 
 Cada desarrollador puede trabajar en su módulo. `src/App.jsx` compone la interfaz y `src/index.css` carga Tailwind. Coordina allí la incorporación de nuevos módulos y mantén la lógica de cada función dentro de su carpeta.
 
@@ -55,4 +55,4 @@ La compilación genera `dist/`. El comando `preview` sirve esa compilación de f
 
 La [migración inicial](supabase/migrations/001_initial_schema.sql) define el esquema compartido, los permisos y Realtime. Consulta el [procedimiento de revisión y aplicación](docs/DATABASE.md) y los [contratos de datos](docs/DATA_CONTRACTS.md). El [seed](supabase/seed.sql) contiene únicamente datos ficticios para desarrollo.
 
-La aplicación del SQL en Supabase queda pendiente de revisión.
+Aplica las migraciones `001` y `002` en orden y carga el seed en un entorno de demostración para dibujar los recorridos en el mapa. Si el esquema todavía no está disponible, el mapa base seguirá visible con un aviso. Consulta los [ejemplos de uso de los servicios](docs/SERVICES.md).

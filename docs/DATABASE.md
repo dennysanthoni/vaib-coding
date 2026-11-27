@@ -27,7 +27,7 @@ Las tablas de relación usan la clave compuesta `(linea_id, sentido, orden)`, po
 ## Aplicación después de la revisión
 
 1. En un entorno de pruebas, verifica que PostGIS esté ausente o instalado en `extensions`, que la publicación `supabase_realtime` exista y que los nombres de la migración estén disponibles.
-2. Ejecuta la migración una sola vez como rol administrativo, con Supabase CLI o mediante el editor SQL. Si el proyecto usa historial de migraciones de la CLI, aplica el archivo mediante ese flujo para registrar la versión `001`.
+2. Ejecuta [001_initial_schema.sql](../supabase/migrations/001_initial_schema.sql) y [002_paraderos_cercanos.sql](../supabase/migrations/002_paraderos_cercanos.sql) en orden y una sola vez como rol administrativo. Si el proyecto usa Supabase CLI, aplica las migraciones mediante ese flujo para registrar las versiones. En el editor SQL, ejecuta cada archivo completo por separado. Verifica que Data API esté habilitada y que `public` esté entre los esquemas expuestos.
 3. Ejecuta [seed.sql](../supabase/seed.sql) solo en un entorno de demostración. Los UUID fijos permiten repetir la carga sin duplicar filas. Una segunda ejecución conserva las fechas existentes. El seed no crea cuentas ni operadores.
 4. Crea o identifica una cuenta de Auth y asigna el rol desde el editor SQL o un backend administrativo. Sustituye `<UUID de Auth>` por el identificador de esa cuenta.
 
@@ -37,6 +37,7 @@ Las tablas de relación usan la clave compuesta `(linea_id, sentido, orden)`, po
    on conflict (usuario_id) do update set rol = excluded.rol;
    ```
 
-5. Comprueba en Supabase real las lecturas anónimas, el rechazo a un usuario sin rol, la creación y liberación con un operador, el vencimiento y la recepción de eventos Realtime antes de aplicar en producción.
+5. Si tras aplicar el SQL persisten `PGRST205` o `PGRST202`, verifica el esquema expuesto y solicita desde el editor SQL una recarga de caché con `notify pgrst, 'reload schema';`.
+6. Comprueba en Supabase real las lecturas anónimas, el rechazo a un usuario sin rol, la creación y liberación con un operador, el vencimiento y la recepción de eventos Realtime antes de aplicar en producción.
 
 Referencias de Supabase para [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) y [Postgres Changes](https://supabase.com/docs/guides/realtime/postgres-changes).

@@ -124,3 +124,57 @@ No realices push todavía.
 
 Al finalizar, explica las decisiones técnicas, relaciones entre tablas, resultados de las comprobaciones y pasos pendientes para ejecutar el SQL en Supabase.
 ```
+
+## Servicios compartidos e integración
+
+```text
+Actúa como ingeniero de software senior y continúa con la cuarta etapa de PunoRuta Viva.
+
+El proyecto ya cuenta con infraestructura React + Vite, Tailwind CSS, Leaflet, conexión con Supabase, esquema PostgreSQL y contratos de datos compartidos.
+
+**Objetivo**
+
+Finalizar la integración del backend con el frontend y preparar una base funcional que permita a los tres integrantes desarrollar sus funcionalidades independientemente.
+
+**Tareas**
+
+1. Inspecciona el código existente y los archivos DATABASE.md y DATA_CONTRACTS.md.
+2. Verifica que las tablas, vistas y funciones requeridas existan en Supabase remoto.
+3. Comprueba que los datos de demostración puedan recuperarse correctamente.
+4. Implementa servicios compartidos y reutilizables para:
+   - Consultar líneas de transporte.
+   - Obtener recorridos y geometrías.
+   - Consultar paraderos cercanos.
+   - Consultar bloqueos activos.
+   - Gestionar autenticación y verificar permisos de operadores.
+   - Suscribirse a cambios de bloqueos mediante Realtime.
+5. Implementa manejo de errores, estados de carga y respuestas vacías.
+6. Comprueba que las estructuras de datos respeten los contratos establecidos.
+7. Verifica que los usuarios anónimos no puedan modificar bloqueos.
+8. Realiza una prueba mínima de integración mostrando los recorridos ficticios en el mapa provisional.
+9. Documenta cómo utilizar cada servicio mediante ejemplos de código.
+10. Actualiza README.md y registra este prompt en docs/PROMPTS.md.
+
+**Restricciones**
+
+- No desarrolles todavía las interfaces definitivas.
+- No implementes completamente F01, F02 ni F03.
+- No modifiques el esquema remoto sin autorización.
+- No inventes recorridos reales de Puno.
+- No expongas credenciales sensibles.
+- Si falta alguna configuración en Supabase, informa exactamente cómo resolverla.
+
+**Validación y control de versiones**
+
+- Ejecuta npm run build.
+- Ejecuta npm run lint.
+- Realiza las pruebas de integración disponibles.
+- Verifica los archivos incluidos en Git.
+- Realiza un commit con el mensaje:
+
+feat: integrar servicios compartidos y validar conexión con Supabase
+
+- Ejecuta git push origin main si las comprobaciones son satisfactorias.
+
+Al finalizar, informa los archivos creados, las pruebas realizadas, el hash del commit, el estado de GitHub y las configuraciones pendientes.
+```
