@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Crosshair, MapPin, Navigation, Search, X } from "lucide-react";
+import { Crosshair, LocateFixed, MapPin, Navigation, Search, X } from "lucide-react";
 import searchIndex from "../data/puno_search_index.json";
-import { isInsidePunoBounds, normalizeQueryText, PUNO_DEFAULT_BOUNDS } from "../engine/geo";
+import { normalizeQueryText } from "../engine/geo";
 
 const QUICK_ORIGIN_FALLBACKS = [
   { label: "UNA Puno", lat: -15.8242768, lng: -70.0161264 },
   { label: "Plaza de Armas", lat: -15.8408816, lng: -70.0276772 },
   { label: "Terminal Terrestre", lat: -15.8436117, lng: -70.0170575 },
-  { label: "Salcedo", lat: -15.8687992, lng: -69.9986595 },
+  { label: "Barrio San José", lat: -15.860778, lng: -70.018154 },
 ];
 
 export default function SearchInputs({
@@ -15,6 +15,12 @@ export default function SearchInputs({
   destination,
   onSelectOrigin,
   onSelectDestination,
+  onConnectGps,
+  onDisconnectGps,
+  onCenterOrigin,
+  gpsConnected,
+  gpsLoading,
+  gpsStatus,
   pickMode,
   onTogglePickMode,
   fareId,
@@ -22,10 +28,7 @@ export default function SearchInputs({
   preference,
   onChangePreference,
   fares = [],
-  bounds = PUNO_DEFAULT_BOUNDS,
 }) {
-  const [gpsStatus, setGpsStatus] = useState(null);
-  const [gpsLoading, setGpsLoading] = useState(false);
   const [destQuery, setDestQuery] = useState(destination?.label || "");
   const [destFocused, setDestFocused] = useState(false);
 
@@ -54,38 +57,6 @@ export default function SearchInputs({
     return scored.slice(0, 8).map((s) => s.item);
   }, [destQuery]);
 
-  const handleUseGps = () => {
-    if (!navigator.geolocation) {
-      setGpsStatus({ type: "warn", text: "Tu navegador no soporta GPS. Usa el mapa o un punto rápido." });
-      return;
-    }
-    setGpsLoading(true);
-    setGpsStatus(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setGpsLoading(false);
-        const { latitude, longitude } = pos.coords;
-        if (isInsidePunoBounds(latitude, longitude, bounds)) {
-          onSelectOrigin({ lat: latitude, lng: longitude, label: "Mi ubicación GPS (Puno)" });
-          setGpsStatus({ type: "ok", text: "Ubicación detectada dentro de Puno." });
-        } else {
-          setGpsStatus({
-            type: "warn",
-            text: "Tu GPS está fuera de Puno urbano. Fija tu origen en el mapa o elige un punto de inicio:",
-          });
-        }
-      },
-      () => {
-        setGpsLoading(false);
-        setGpsStatus({
-          type: "warn",
-          text: "No se pudo leer tu GPS. Marca tu origen en el mapa o elige un punto de prueba:",
-        });
-      },
-      { enableHighAccuracy: true, timeout: 6000 }
-    );
-  };
-
   return (
     <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/90 p-3.5">
       <div className="flex items-center justify-between">
@@ -95,19 +66,40 @@ export default function SearchInputs({
         <span className="text-[11px] text-slate-400">Cualquier esquina es paradero</span>
       </div>
 
-      {/* Entrada 1: Origen (Botón de Geolocalización GPS + respaldo mapa) */}
+      {/* Entrada 1: Origen (Botón Conectar GPS + Centrar vista + respaldo mapa) */}
       <div className="space-y-1.5">
-        <label className="block text-xs font-medium text-slate-300">Origen (Mi ubicación)</label>
+        <div className="flex items-center justify-between">
+          <label className="block text-xs font-medium text-slate-300">Origen (Conexión GPS)</label>
+          {gpsConnected && (
+            <button
+              type="button"
+              onClick={onDisconnectGps}
+              className="text-[10px] font-semibold text-emerald-400 hover:underline"
+            >
+              GPS conectado · Desconectar
+            </button>
+          )}
+        </div>
+
         <div className="flex gap-1.5">
           <button
             type="button"
-            onClick={handleUseGps}
+            onClick={onConnectGps}
             disabled={gpsLoading}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-white transition disabled:opacity-60 ${
+              gpsConnected
+                ? "bg-emerald-600 ring-2 ring-emerald-400/50 hover:bg-emerald-500"
+                : "bg-emerald-700 hover:bg-emerald-600"
+            }`}
           >
             <Crosshair className="h-3.5 w-3.5" />
-            {gpsLoading ? "Buscando GPS..." : origin?.label || "Usar mi ubicación GPS"}
+            {gpsLoading
+              ? "Conectando GPS..."
+              : gpsConnected
+              ? "GPS Activo · Centrar ubicación"
+              : "Conectar GPS (Ubicación actual)"}
           </button>
+
           <button
             type="button"
             onClick={() => onTogglePickMode(pickMode === "origin" ? null : "origin")}
@@ -124,10 +116,18 @@ export default function SearchInputs({
         </div>
 
         {origin && (
-          <div className="flex items-center justify-between rounded-md bg-emerald-950/50 px-2.5 py-1 text-[11px] text-emerald-300">
+          <div className="flex items-center justify-between gap-2 rounded-md bg-emerald-950/50 px-2.5 py-1 text-[11px] text-emerald-300">
             <span className="truncate">
               <b>A:</b> {origin.label} ({origin.lat.toFixed(4)}, {origin.lng.toFixed(4)})
             </span>
+            <button
+              type="button"
+              onClick={onCenterOrigin}
+              title="Centrar mapa en esta ubicación"
+              className="inline-flex shrink-0 items-center gap-1 rounded bg-emerald-800/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-100 hover:bg-emerald-700"
+            >
+              <LocateFixed className="h-3 w-3" /> Centrar
+            </button>
           </div>
         )}
 
@@ -146,13 +146,10 @@ export default function SearchInputs({
                   <button
                     key={pt.label}
                     type="button"
-                    onClick={() => {
-                      onSelectOrigin(pt);
-                      setGpsStatus(null);
-                    }}
+                    onClick={() => onSelectOrigin({ ...pt, label: `GPS Simulado: ${pt.label}` }, true)}
                     className="rounded bg-amber-800/60 px-2 py-0.5 text-[10px] font-semibold text-amber-100 hover:bg-amber-700"
                   >
-                    {pt.label}
+                    Simular GPS: {pt.label}
                   </button>
                 ))}
               </div>
@@ -175,7 +172,7 @@ export default function SearchInputs({
               onFocus={() => setDestFocused(true)}
               onBlur={() => setTimeout(() => setDestFocused(false), 180)}
               onChange={(e) => setDestQuery(e.target.value)}
-              placeholder="Ej. Plaza de Armas, Av El Sol, UNA..."
+              placeholder="Ej. Plaza de Armas, Rinconada, UNA..."
               className="w-full rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-7 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
             />
             {destQuery && (

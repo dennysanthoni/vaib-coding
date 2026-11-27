@@ -17,7 +17,9 @@ export default function IncidentPanel({
   pickMode,
   onTogglePickMode,
 }) {
-  const landmarks = corners.filter((c) => c.is_landmark);
+  const landmarks = Array.from(
+    new Map(corners.filter((c) => c.is_landmark).map((c) => [c.label, c])).values()
+  );
   const [selectedCornerId, setSelectedCornerId] = useState(landmarks[0]?.id || corners[0]?.id || "");
   const [category, setCategory] = useState("congestion");
   const [title, setTitle] = useState("");

@@ -1,13 +1,26 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { Crosshair, Maximize2 } from "lucide-react";
 import { buildPunoInvertedMask, PUNO_DEFAULT_BOUNDS } from "../engine/geo";
+
+function makeGpsPinIcon() {
+  return L.divIcon({
+    className: "custom-gps-pin",
+    html: `<div style="position:relative;width:18px;height:18px;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;width:28px;height:28px;border-radius:9999px;background:rgba(16,185,129,0.28);border:1.5px solid rgba(16,185,129,0.65);"></div>
+      <div style="width:12px;height:12px;border-radius:9999px;background:#10b981;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.45);"></div>
+    </div>`,
+    iconSize: [18, 18],
+    iconAnchor: [9, 9],
+  });
+}
 
 function makePinIcon(color, label) {
   return L.divIcon({
     className: "custom-puno-pin",
-    html: `<div style="display:flex;align-items:center;gap:4px;background:${color};color:#fff;padding:4px 8px;border-radius:9999px;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.35);white-space:nowrap;">${label}</div>`,
+    html: `<div style="display:inline-flex;align-items:center;gap:4px;background:${color};color:#fff;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.38);white-space:nowrap;transform:translate(-50%,-100%);">${label}</div>`,
     iconSize: [0, 0],
-    iconAnchor: [14, 14],
+    iconAnchor: [0, 0],
   });
 }
 
@@ -24,12 +37,16 @@ export default function PunoMap({
   network,
   selectedLineIds,
   directionFilter, // "ida" | "vuelta" | "ambos"
+  showNetworkRoutes = true,
   origin,
   destination,
   routeResult,
   incidents,
   pickMode, // null | "origin" | "destination" | "incident"
   onMapPick,
+  focusLocationTrigger = 0,
+  gpsConnected = false,
+  onCenterGps,
   showLandmarks = true,
 }) {
   const containerRef = useRef(null);
@@ -61,7 +78,6 @@ export default function PunoMap({
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors · Ciudad de Puno",
       maxZoom: 19,
-      bounds: maxBounds,
     }).addTo(map);
 
     // Máscara poligonal invertida + borde urbano para recortar visualmente solo Puno
@@ -114,11 +130,22 @@ export default function PunoMap({
     };
   }, [pickMode, onMapPick, network]);
 
-  // Renderizar las 20 rutas simuladas alineadas a OSM (Ida / Vuelta)
+  // Centrar mapa en la ubicación actual / origen cuando el usuario presiona "Ubicación actual"
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !origin || !focusLocationTrigger) return;
+    map.flyTo([origin.lat, origin.lng], 16, { animate: true, duration: 0.7 });
+  }, [focusLocationTrigger, origin]);
+
+  // Renderizar las 20 rutas simuladas alineadas a OSM (Ida / Vuelta) con alta visibilidad
   useEffect(() => {
     const group = layersRef.current.lines;
     if (!group || !network) return;
     group.clearLayers();
+
+    if (!showNetworkRoutes && (!selectedLineIds || selectedLineIds.length === 0)) {
+      return;
+    }
 
     const activeIds = new Set(selectedLineIds || []);
     const hasFilter = activeIds.size > 0;
@@ -137,17 +164,28 @@ export default function PunoMap({
 
     for (const line of network.lines) {
       const isSelected = !hasFilter || activeIds.has(line.id);
-      if (!isSelected && routeResult?.found) continue;
+      if (hasFilter && !isSelected) continue;
 
       for (const dir of dirs) {
         const dirObj = line.directions[dir];
         if (!dirObj?.full_geometry?.length) continue;
 
+        const baseWeight = hasFilter ? 5.5 : 3.6;
+        const baseOpacity = hasFilter ? 0.94 : routeResult?.found ? 0.56 : 0.85;
+
+        // Casing oscuro sutil debajo para que los colores resalten claramente sobre el mapa OSM
+        L.polyline(dirObj.full_geometry, {
+          color: "#0f172a",
+          weight: baseWeight + 2.2,
+          opacity: hasFilter ? 0.45 : routeResult?.found ? 0.22 : 0.35,
+          interactive: false,
+        }).addTo(group);
+
         const poly = L.polyline(dirObj.full_geometry, {
           color: line.color,
-          weight: hasFilter && isSelected ? 4 : 2.2,
-          opacity: routeResult?.found ? 0.25 : isSelected ? 0.78 : 0.16,
-          dashArray: dir === "vuelta" ? "7, 5" : undefined,
+          weight: baseWeight,
+          opacity: baseOpacity,
+          dashArray: dir === "vuelta" ? "8, 6" : undefined,
         });
 
         poly.bindTooltip(
@@ -161,7 +199,7 @@ export default function PunoMap({
           const startPt = dirObj.full_geometry[0];
           const endPt = dirObj.full_geometry[dirObj.full_geometry.length - 1];
           L.circleMarker(startPt, {
-            radius: 6,
+            radius: 7,
             color: "#ffffff",
             weight: 2,
             fillColor: line.color,
@@ -170,7 +208,7 @@ export default function PunoMap({
             .bindTooltip(`Inicio ${dir.toUpperCase()} (${line.code}): ${dirObj.start_label}`)
             .addTo(group);
           L.circleMarker(endPt, {
-            radius: 6,
+            radius: 7,
             color: "#0f172a",
             weight: 2,
             fillColor: "#facc15",
@@ -188,11 +226,11 @@ export default function PunoMap({
         if (!corner.is_landmark) continue;
         const linesHere = cornerLinesMap.get(corner.id) || [];
         const marker = L.circleMarker([corner.lat, corner.lng], {
-          radius: 5,
+          radius: 5.5,
           color: "#ffffff",
           weight: 1.5,
           fillColor: "#0ea5e9",
-          fillOpacity: 0.9,
+          fillOpacity: 0.95,
         });
         marker.bindPopup(
           `<div style="min-width:190px;color:#0f172a">
@@ -204,7 +242,7 @@ export default function PunoMap({
         marker.addTo(group);
       }
     }
-  }, [network, selectedLineIds, directionFilter, routeResult, showLandmarks]);
+  }, [network, selectedLineIds, directionFilter, showNetworkRoutes, routeResult, showLandmarks]);
 
   // Renderizar ruta multimodal calculada por Dijkstra
   useEffect(() => {
@@ -265,19 +303,30 @@ export default function PunoMap({
     }
 
     if (allCoords.length >= 2) {
-      map.fitBounds(L.latLngBounds(allCoords), { padding: [42, 42], maxZoom: 16 });
+      map.fitBounds(L.latLngBounds(allCoords), {
+        paddingTopLeft: [42, 42],
+        paddingBottomRight: [150, 88],
+        maxZoom: 16,
+      });
     }
   }, [routeResult]);
 
-  // Renderizar pines Origen / Destino
+  // Renderizar pines Origen (con halo GPS si está conectado) / Destino
   useEffect(() => {
     const group = layersRef.current.markers;
     if (!group) return;
     group.clearLayers();
 
     if (origin) {
+      if (gpsConnected) {
+        L.marker([origin.lat, origin.lng], {
+          icon: makeGpsPinIcon(),
+          zIndexOffset: 880,
+          interactive: false,
+        }).addTo(group);
+      }
       L.marker([origin.lat, origin.lng], {
-        icon: makePinIcon("#10b981", "A · Origen"),
+        icon: makePinIcon("#10b981", gpsConnected ? "GPS · Tu ubicación" : "A · Origen"),
         zIndexOffset: 900,
       })
         .bindPopup(`<b>Origen</b><br/>${origin.label || "Ubicación seleccionada"}`)
@@ -292,7 +341,7 @@ export default function PunoMap({
         .bindPopup(`<b>Destino</b><br/>${destination.label || "Destino seleccionado"}`)
         .addTo(group);
     }
-  }, [origin, destination]);
+  }, [origin, destination, gpsConnected]);
 
   // Renderizar incidencias activas (Ciudadano ámbar vs Oficial azul/rojo)
   useEffect(() => {
@@ -329,9 +378,43 @@ export default function PunoMap({
     }
   }, [incidents]);
 
+  const handleResetPunoView = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    const b = network?.bounds || PUNO_DEFAULT_BOUNDS;
+    map.flyTo(b.center, b.default_zoom || 14, { animate: true, duration: 0.6 });
+  };
+
   return (
     <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
       <div ref={containerRef} className="h-full w-full z-0" />
+      {/* Botones flotantes en mapa: Centrar en Puno y Ubicación Actual (GPS) */}
+      <div className="absolute bottom-5 right-3 z-[500] flex flex-col gap-2">
+        {onCenterGps && (
+          <button
+            type="button"
+            onClick={onCenterGps}
+            title="Conectar GPS y centrar en ubicación actual"
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold shadow-lg transition ${
+              gpsConnected
+                ? "border-emerald-400 bg-emerald-600 text-white hover:bg-emerald-500"
+                : "border-slate-700 bg-slate-900/95 text-slate-100 hover:border-cyan-400"
+            }`}
+          >
+            <Crosshair className="h-4 w-4" />
+            <span>Ubicación actual</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={handleResetPunoView}
+          title="Centrar vista en toda la ciudad de Puno"
+          className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/95 px-3 py-1.5 text-[11px] font-semibold text-slate-200 shadow-lg transition hover:border-cyan-400"
+        >
+          <Maximize2 className="h-3.5 w-3.5 text-cyan-400" />
+          <span>Ver todo Puno</span>
+        </button>
+      </div>
       {pickMode && (
         <div className="pointer-events-none absolute left-1/2 top-3 z-[500] -translate-x-1/2 rounded-full bg-cyan-500 px-4 py-1.5 text-xs font-bold text-slate-950 shadow-lg">
           {pickMode === "origin" && "Haz clic dentro de Puno para fijar tu ORIGEN"}

@@ -7,7 +7,7 @@ import {
   saveSessionGroqKey,
 } from "../services/groqClient";
 
-export default function GroqAssistant({ incidents, onApplyAssistantRoute }) {
+export default function GroqAssistant({ incidents, routeResult, onApplyAssistantRoute }) {
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [responseInfo, setResponseInfo] = useState(null);
@@ -114,10 +114,16 @@ export default function GroqAssistant({ incidents, onApplyAssistantRoute }) {
       {responseInfo && (
         <div className="rounded-lg border border-indigo-800/50 bg-indigo-950/30 p-2.5 text-xs text-slate-200">
           <div className="mb-1 flex items-center justify-between text-[10px] text-indigo-300">
-            <span>{responseInfo.source === "groq-api" ? "Groq Llama API" : "Intérprete local de respaldo"}</span>
-            <span>Tarifa: {responseInfo.fareId}</span>
+            <span>{responseInfo.source === "groq-api" ? "Groq Llama API" : "Intérprete local (respaldo)"}</span>
+            <span>Tarifa: {responseInfo.fareId} · {responseInfo.preference}</span>
           </div>
           <p>{responseInfo.reply}</p>
+          {routeResult?.found && (
+            <div className="mt-1.5 rounded bg-slate-950/80 px-2 py-1 text-[11px] font-semibold text-emerald-300">
+              Dijkstra en mapa: {routeResult.totalMinutes} min · {routeResult.boardings}{" "}
+              {routeResult.boardings === 1 ? "combi" : "combis"} · S/ {routeResult.totalFarePen.toFixed(2)}
+            </div>
+          )}
         </div>
       )}
     </div>

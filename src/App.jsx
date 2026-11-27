@@ -16,6 +16,7 @@ import IncidentPanel from "./components/IncidentPanel";
 import GroqAssistant from "./components/GroqAssistant";
 import AdminPortal from "./components/AdminPortal";
 import { calculateMultimodalRoute, estimateTimeSavedByDetour } from "./engine/dijkstraRouter";
+import { isInsidePunoBounds } from "./engine/geo";
 import { computeUrbanKpis } from "./engine/kpiCalculator";
 import {
   createIncident,
@@ -66,7 +67,13 @@ export default function App() {
 
   const [selectedLineIds, setSelectedLineIds] = useState([]);
   const [directionFilter, setDirectionFilter] = useState("ida");
+  const [showNetworkRoutes, setShowNetworkRoutes] = useState(true);
   const [showLinesDrawer, setShowLinesDrawer] = useState(false);
+
+  const [gpsConnected, setGpsConnected] = useState(false);
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsStatus, setGpsStatus] = useState(null);
+  const [focusLocationTrigger, setFocusLocationTrigger] = useState(0);
 
   const [pickMode, setPickMode] = useState(null);
   const [pickedIncidentLoc, setPickedIncidentLoc] = useState(null);
@@ -113,9 +120,63 @@ export default function App() {
 
   const kpis = useMemo(() => computeUrbanKpis(incidents, timeSavedMin), [incidents, timeSavedMin]);
 
+  const handleCenterOrigin = useCallback(() => {
+    setFocusLocationTrigger((n) => n + 1);
+  }, []);
+
+  const handleSelectOrigin = useCallback((pt, centerMap = false) => {
+    setOrigin(pt);
+    setGpsStatus(null);
+    if (centerMap) {
+      setGpsConnected(true);
+      setFocusLocationTrigger((n) => n + 1);
+    } else {
+      setGpsConnected(false);
+    }
+  }, []);
+
+  const handleConnectGps = useCallback(() => {
+    if (!navigator.geolocation) {
+      setGpsStatus({ type: "warn", text: "Tu navegador no soporta GPS. Usa el mapa o simula un punto en Puno:" });
+      setFocusLocationTrigger((n) => n + 1);
+      return;
+    }
+    setGpsLoading(true);
+    setGpsStatus(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsLoading(false);
+        const { latitude, longitude } = pos.coords;
+        if (isInsidePunoBounds(latitude, longitude, network.bounds)) {
+          setOrigin({ lat: latitude, lng: longitude, label: "Mi ubicación GPS (Puno)" });
+          setGpsConnected(true);
+          setGpsStatus({ type: "ok", text: "GPS conectado: vista centrada en tu ubicación dentro de Puno." });
+          setFocusLocationTrigger((n) => n + 1);
+        } else {
+          setGpsStatus({
+            type: "warn",
+            text: "Tu GPS real está fuera de Puno urbano. Centramos en el origen actual o elige un punto simulado:",
+          });
+          setFocusLocationTrigger((n) => n + 1);
+        }
+      },
+      () => {
+        setGpsLoading(false);
+        setGpsStatus({
+          type: "warn",
+          text: "No se obtuvo permiso GPS del navegador. Centramos en el origen actual o simula GPS en Puno:",
+        });
+        setFocusLocationTrigger((n) => n + 1);
+      },
+      { enableHighAccuracy: true, timeout: 6000 }
+    );
+  }, [network.bounds]);
+
   const handleMapPick = (mode, coords) => {
     if (mode === "origin") {
       setOrigin({ ...coords, label: "Origen marcado en mapa" });
+      setGpsConnected(false);
+      setFocusLocationTrigger((n) => n + 1);
     } else if (mode === "destination") {
       setDestination({ ...coords, label: "Destino marcado en mapa" });
     } else if (mode === "incident") {
@@ -157,6 +218,8 @@ export default function App() {
         lng: aiResult.originPlace.lng,
         label: aiResult.originPlace.label,
       });
+      setGpsConnected(false);
+      setGpsStatus(null);
     }
     if (aiResult.destinationPlace) {
       setDestination({
@@ -306,8 +369,14 @@ export default function App() {
               <SearchInputs
                 origin={origin}
                 destination={destination}
-                onSelectOrigin={setOrigin}
+                onSelectOrigin={handleSelectOrigin}
                 onSelectDestination={setDestination}
+                onConnectGps={handleConnectGps}
+                onDisconnectGps={() => setGpsConnected(false)}
+                onCenterOrigin={handleCenterOrigin}
+                gpsConnected={gpsConnected}
+                gpsLoading={gpsLoading}
+                gpsStatus={gpsStatus}
                 pickMode={pickMode}
                 onTogglePickMode={setPickMode}
                 fareId={fareId}
@@ -315,7 +384,6 @@ export default function App() {
                 preference={preference}
                 onChangePreference={setPreference}
                 fares={network.fares}
-                bounds={network.bounds}
               />
               <RouteDetails routeResult={routeResult} />
             </>
@@ -325,6 +393,7 @@ export default function App() {
             <>
               <GroqAssistant
                 incidents={incidents}
+                routeResult={routeResult}
                 onApplyAssistantRoute={(res) => {
                   handleApplyAssistantRoute(res);
                 }}
@@ -369,6 +438,17 @@ export default function App() {
                   Ver las 20
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setShowNetworkRoutes((v) => !v)}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  showNetworkRoutes
+                    ? "border-emerald-500/60 bg-emerald-950/50 text-emerald-300"
+                    : "border-slate-700 bg-slate-950 text-slate-400"
+                }`}
+              >
+                {showNetworkRoutes ? "Red de rutas: Visible" : "Red de rutas: Oculta"}
+              </button>
             </div>
 
             <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-[11px] font-semibold">
@@ -420,12 +500,16 @@ export default function App() {
               network={network}
               selectedLineIds={selectedLineIds}
               directionFilter={directionFilter}
+              showNetworkRoutes={showNetworkRoutes}
               origin={origin}
               destination={destination}
               routeResult={routeResult}
               incidents={incidents}
               pickMode={pickMode}
               onMapPick={handleMapPick}
+              focusLocationTrigger={focusLocationTrigger}
+              gpsConnected={gpsConnected}
+              onCenterGps={handleConnectGps}
             />
           </div>
         </main>

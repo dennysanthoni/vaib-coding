@@ -37,7 +37,9 @@ export default function AdminPortal({
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
 
-  const landmarks = (network?.corners || []).filter((c) => c.is_landmark);
+  const landmarks = Array.from(
+    new Map((network?.corners || []).filter((c) => c.is_landmark).map((c) => [c.label, c])).values()
+  );
   const [targetCornerId, setTargetCornerId] = useState(landmarks[0]?.id || "");
   const [category, setCategory] = useState("obra");
   const [title, setTitle] = useState("");

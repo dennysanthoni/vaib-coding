@@ -81,26 +81,51 @@ function localIntentFallback(query) {
   const landmarks = searchIndex.filter((x) => x.is_landmark);
   const foundMatches = [];
   for (const item of landmarks) {
-    const words = normalizeQueryText(item.label).split(" ").filter((w) => w.length >= 3);
+    const cleanLabel = normalizeQueryText(item.label.split("(")[0]);
+    const words = cleanLabel.split(" ").filter((w) => w.length >= 3);
     const aliases = (item.normalized_text || "").split(" ");
-    const hitIdx = norm.indexOf(words[0] || "");
-    let pos = hitIdx;
+    let pos = cleanLabel.length >= 4 ? norm.indexOf(cleanLabel) : -1;
+    let specificity = pos !== -1 ? cleanLabel.length * 3 : 0;
+
+    if (pos === -1 && words.length >= 2) {
+      const twoWord = `${words[0]} ${words[1]}`;
+      const twoPos = norm.indexOf(twoWord);
+      if (twoPos !== -1) {
+        pos = twoPos;
+        specificity = twoWord.length * 2;
+      }
+    }
+    if (pos === -1 && words[0]) {
+      const wPos = norm.indexOf(words[0]);
+      if (wPos !== -1) {
+        pos = wPos;
+        specificity = words[0].length;
+      }
+    }
     if (pos === -1) {
       for (const a of aliases) {
         if (a.length >= 4 && norm.includes(a)) {
           pos = norm.indexOf(a);
+          specificity = a.length;
           break;
         }
       }
     }
     if (pos !== -1) {
-      foundMatches.push({ pos, item });
+      foundMatches.push({ pos, specificity, item });
     }
   }
-  foundMatches.sort((a, b) => a.pos - b.pos);
+  foundMatches.sort((a, b) => (a.pos !== b.pos ? a.pos - b.pos : b.specificity - a.specificity));
 
-  const originPlace = foundMatches.length >= 2 ? foundMatches[0].item : null;
-  const destPlace = foundMatches.length >= 2 ? foundMatches[foundMatches.length - 1].item : foundMatches[0]?.item || null;
+  // Deduplicar coincidencias que apuntan a la misma posición en la frase (quedarse con la más específica)
+  const uniqueMatches = [];
+  for (const m of foundMatches) {
+    const overlaps = uniqueMatches.some((u) => Math.abs(u.pos - m.pos) <= 6);
+    if (!overlaps) uniqueMatches.push(m);
+  }
+
+  const originPlace = uniqueMatches.length >= 2 ? uniqueMatches[0].item : null;
+  const destPlace = uniqueMatches.length >= 2 ? uniqueMatches[uniqueMatches.length - 1].item : uniqueMatches[0]?.item || null;
 
   return {
     source: "local-fallback",
