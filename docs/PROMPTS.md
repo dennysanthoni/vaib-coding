@@ -274,3 +274,49 @@ No te limites a generar un plan. Implementa directamente las funcionalidades y d
 
 Al finalizar, informa qué funciona realmente, qué está simulado y qué configuraciones quedan pendientes.
 ```
+
+## Ampliación a 20 líneas de demostración
+
+```text
+Amplía los datos de demostración de PunoRuta Viva a exactamente 20 líneas de transporte público.
+
+## Requisitos de los datos
+
+- Identificar las líneas desde la 01 hasta la 20.
+- Asignar un color visualmente distinguible a cada línea.
+- Crear recorridos ficticios geográficamente coherentes con las calles de Puno.
+- Distribuir los recorridos entre el centro, norte, sur y periferia de la ciudad.
+- Incorporar entre 10 y 20 paraderos por línea.
+- Utilizar ubicaciones reconocibles de Puno como referencias geográficas.
+- Incorporar recorridos de ida y vuelta.
+- Permitir que varias líneas compartan paraderos y tramos físicos.
+- Evitar recorridos que atraviesen el lago Titicaca, edificios o zonas sin vías transitables.
+- Identificar claramente todos los recorridos como datos de demostración, no como rutas oficiales.
+
+## Integración funcional
+
+- Las 20 líneas deben aparecer en el listado y poder visualizarse individualmente.
+- El buscador de origen y destino debe consultar las 20 líneas.
+- Deben existir varias alternativas de transporte entre diferentes puntos.
+- Los bloqueos deben afectar a todas las líneas que compartan el tramo bloqueado.
+- El buscador debe ofrecer alternativas cuando una línea esté afectada por un bloqueo.
+- Mantener sincronizados los datos del modo demostración y supabase/seed.sql.
+
+## Validación
+
+- Comprueba que existan exactamente 20 líneas.
+- Verifica que los recorridos se dibujen correctamente.
+- Comprueba diferentes consultas de origen y destino.
+- Prueba bloqueos sobre tramos compartidos.
+- Ejecuta npm run build y npm run lint.
+- Mantén el diseño actual y las funcionalidades existentes.
+- Registra este prompt en docs/PROMPTS.md.
+
+Realiza un commit con el mensaje:
+
+feat: ampliar datos de demostracion a 20 lineas de transporte
+
+Ejecuta git push origin main.
+
+Implementa directamente los cambios y comprueba su funcionamiento en el navegador. No ejecutes modificaciones en Supabase remoto sin autorización.
+```

@@ -1,10 +1,14 @@
-export default function LineasPanel({ lineas, ocultas, alternar }) {
+export default function LineasPanel({ lineas, ocultas, alternar, alternarTodas }) {
   return (
     <section aria-labelledby="titulo-lineas">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="titulo-lineas" className="text-lg font-bold">Líneas disponibles</h2>
         <span className="text-sm text-slate-600">{lineas.length}</span>
       </div>
+      {lineas.length > 0 && <button type="button" onClick={alternarTodas}
+        className="mt-2 text-sm font-semibold text-teal-800 underline">
+        {ocultas.size === lineas.length ? 'Mostrar todas' : 'Ocultar todas'}
+      </button>}
       {lineas.length === 0 && <p className="mt-3 text-sm text-slate-600">No hay líneas disponibles.</p>}
       <ul className="mt-3 divide-y divide-slate-200">
         {lineas.map((linea) => (

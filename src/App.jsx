@@ -12,12 +12,23 @@ const PunoMap = lazy(() => import('./features/map/PunoMap.jsx'))
 const catalogoVacio = { lineas: [], recorridos: [], paraderos: [], tramos: [] }
 
 export default function App() {
-  const [demo, setDemo] = useState(false)
+  const [demo, setDemo] = useState(null)
+  const [estadoDemo, setEstadoDemo] = useState('inicial')
   const [operadores, setOperadores] = useState(false)
 
-  function alternarDemo() {
-    setDemo(!demo)
+  async function alternarDemo() {
     setOperadores(false)
+    if (demo) {
+      setDemo(null)
+      return
+    }
+    setEstadoDemo('cargando')
+    try {
+      setDemo(await import('./lib/demo.js'))
+      setEstadoDemo('inicial')
+    } catch {
+      setEstadoDemo('error')
+    }
   }
 
   return (
@@ -26,10 +37,10 @@ export default function App() {
         <div className="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <h1 className="text-xl font-bold tracking-tight">PunoRuta Viva</h1>
           <nav className="flex flex-wrap gap-2" aria-label="Modo y acceso">
-            <button type="button" aria-pressed={demo}
+            <button type="button" aria-pressed={Boolean(demo)} disabled={estadoDemo === 'cargando'}
               className="rounded-lg border border-slate-500 px-3 py-2 text-sm font-semibold hover:bg-slate-800"
               onClick={alternarDemo}>
-              {demo ? 'Salir de demostración' : 'Probar demostración'}
+              {demo ? 'Salir de demostración' : estadoDemo === 'cargando' ? 'Cargando demostración…' : 'Probar demostración'}
             </button>
             <button type="button" aria-pressed={operadores}
               className="rounded-lg bg-teal-100 px-3 py-2 text-sm font-semibold text-teal-950 hover:bg-teal-200"
@@ -42,10 +53,13 @@ export default function App() {
           </nav>
         </div>
       </header>
+      {estadoDemo === 'error' && <p role="alert" className="bg-rose-50 px-4 py-3 text-center text-sm text-rose-900">
+        No se pudo cargar la demostración. Vuelve a intentarlo.
+      </p>}
       {demo && <p className="border-b border-amber-300 bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-950">
         Demostración local · Recorridos ficticios y operaciones simuladas
       </p>}
-      <Explorador key={String(demo)} demo={demo} operadores={operadores} />
+      <Explorador key={String(Boolean(demo))} demo={demo} operadores={operadores} />
     </div>
   )
 }
@@ -75,11 +89,11 @@ function Explorador({ demo, operadores }) {
   })
 
   const tramos = new Map(catalogo.tramos.map((tramo) => [tramo.id, tramo]))
-  const colores = new Map(catalogo.lineas.map(({ id, color }) => [id, color]))
-  const visibles = (filas) => filas.filter(({ linea_id }) => !ocultas.has(linea_id))
-  const paraderos = [...new Map(visibles(catalogo.paraderos).map((fila) => [
-    `${fila.linea_id}-${fila.paradero_id}`, fila,
-  ])).values()]
+  const recorridos = useMemo(() => catalogo.recorridos.filter(({ linea_id }) => !ocultas.has(linea_id)), [catalogo, ocultas])
+  const paraderos = useMemo(() => catalogo.paraderos.filter(({ linea_id }) => !ocultas.has(linea_id)), [catalogo, ocultas])
+  const alternarTodas = () => setOcultas(
+    ocultas.size === catalogo.lineas.length ? new Set() : new Set(catalogo.lineas.map(({ id }) => id)),
+  )
   const modoPunto = operadores ? null : busqueda.eligiendo
   const modoTramo = autorizado && eligiendoTramo
   const vias = {
@@ -120,7 +134,7 @@ function Explorador({ demo, operadores }) {
               deshabilitado={estado !== 'listo' || bloqueos.estado !== 'listo'} />}
         {estado === 'cargando' && <p role="status">Cargando catálogo…</p>}
         {estado === 'error' && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-rose-900">{error.message}</p>}
-        {!operadores && estado === 'listo' && <LineasPanel lineas={catalogo.lineas} ocultas={ocultas} alternar={alternar} />}
+        {!operadores && estado === 'listo' && <LineasPanel lineas={catalogo.lineas} ocultas={ocultas} alternar={alternar} alternarTodas={alternarTodas} />}
         {bloqueos.estado === 'cargando' && <p className="mt-4 text-sm" role="status">Verificando bloqueos activos…</p>}
         {bloqueos.estado === 'error' && <p className="mt-4 text-sm text-rose-800" role="alert">
           No se pudo verificar el estado de las vías. La búsqueda se reanudará al restablecer la conexión.
@@ -134,7 +148,7 @@ function Explorador({ demo, operadores }) {
           {modoTramo ? 'Selecciona un tramo sobre el mapa.' : `Marca el punto de ${modoPunto}.`}
         </p>}
         <Suspense fallback={<p className="p-4" role="status">Cargando mapa…</p>}>
-          <PunoMap recorridos={visibles(catalogo.recorridos)} paraderos={paraderos} colores={colores}
+          <PunoMap recorridos={recorridos} paraderos={paraderos}
             busqueda={busqueda} modoPunto={modoPunto} recomendacion={recomendacion} vias={vias} />
         </Suspense>
       </section>

@@ -51,10 +51,12 @@ Cada desarrollador puede trabajar en su módulo. `src/App.jsx` compone la interf
 
 Abre **Probar demostración** para usar el mismo catálogo ficticio que `supabase/seed.sql`. La aplicación empieza en modo conectado a Supabase y solo entra en demostración cuando lo eliges. En demostración, los cambios se guardan en memoria hasta salir del modo o recargar. La cuenta de operador simulada y sus operaciones no se envían a Supabase.
 
-1. Alterna **DEMO-01** y **DEMO-02** para ver sus recorridos y paraderos.
-2. Busca del **Paradero ficticio B** al **Paradero ficticio C**, escribiendo sus nombres o marcando ambos puntos. El buscador admite coordenadas en orden latitud, longitud y evalúa paraderos dentro de 350 m.
-3. Busca de **A** a **C** para comprobar el efecto del bloqueo inicial. Entra en **Acceso de operadores**, activa el operador simulado y libera ese bloqueo. Al volver al buscador aparecerá la recomendación.
+1. Pulsa **Ocultar todas** y activa la línea **01** o **20** para inspeccionar su recorrido y paraderos.
+2. Busca de **Mercado Bellavista** a **Universidad Nacional del Altiplano**. Con el bloqueo inicial queda disponible la línea **01**. En **Acceso de operadores**, activa el operador simulado y libera el bloqueo para ver también **05**, **09** y **19**.
+3. Prueba de **Mercado Bellavista** a **Terminal Terrestre** para comparar alternativas, o de **Mercado Laykakota** a **Mercado Central** para probar el sentido de vuelta.
 4. Marca un tramo desde el panel de operadores y registra un bloqueo de un minuto. Verifica el tramo rojo, el tiempo restante y la liberación al vencer o al pulsar **Liberar bloqueo**.
+
+El catálogo incluye 20 líneas ficticias con 10 a 20 paraderos por línea y ambos sentidos. Las geometrías siguen calles de doble sentido cartografiadas en Puno, con referencias como Plaza de Armas, Alto Puno, Chejoña y Chulluni. Los nombres de lugares refieren a puntos próximos en la vía. Las geometrías derivan de [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), bajo licencia ODbL. El uso del catálogo se limita a demostración.
 
 En modo conectado, Auth y RLS controlan la escritura. Los bloqueos vigentes se actualizan mediante Realtime y el cliente consulta la vista periódicamente para recuperar eventos perdidos y detectar inicios programados. Un cierre vencido deja de afectar búsquedas sin eliminar su registro histórico.
 
@@ -72,7 +74,7 @@ La compilación genera `dist/`. El comando `preview` sirve esa compilación de f
 
 ## Base de datos y contratos
 
-La [migración inicial](supabase/migrations/001_initial_schema.sql) define el esquema compartido, los permisos y Realtime. Consulta el [procedimiento de revisión y aplicación](docs/DATABASE.md) y los [contratos de datos](docs/DATA_CONTRACTS.md). El [seed](supabase/seed.sql) contiene únicamente datos ficticios para desarrollo.
+La [migración inicial](supabase/migrations/001_initial_schema.sql) define el esquema compartido, los permisos y Realtime. Consulta el [procedimiento de revisión y aplicación](docs/DATABASE.md) y los [contratos de datos](docs/DATA_CONTRACTS.md). El [seed](supabase/seed.sql) contiene únicamente datos ficticios para desarrollo. El modo local usa `src/lib/catalogo-demo.json`. Después de editarlo, ejecuta `node scripts/generar-seed-demo.mjs` para regenerar `supabase/seed.sql`. Usa `node scripts/generar-seed-demo.mjs --check` para verificar la sincronización.
 
 Aplica las migraciones `001` y `002` en orden. Para probar contra Supabase con datos ficticios, carga el seed en un entorno de demostración. Si el esquema todavía no está disponible, el mapa base seguirá visible con un aviso. Consulta los [ejemplos de uso de los servicios](docs/SERVICES.md).
 

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { catalogoDemo } from '../../lib/demo.js'
 import { consultarLineas, obtenerParaderosDeLineas, obtenerRecorridos, obtenerTramos } from '../../lib/services/transporte.js'
 import { leerTodas } from '../../lib/services/backend.js'
 
@@ -18,5 +17,5 @@ export function useCatalogo(demo) {
       })
     return () => abort.abort()
   }, [demo])
-  return demo ? { estado: 'listo', catalogo: catalogoDemo } : remoto
+  return demo ? { estado: 'listo', catalogo: demo.catalogoDemo } : remoto
 }

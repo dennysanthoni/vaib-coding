@@ -18,15 +18,19 @@ function intervalo(tramos, abordaje, descenso) {
     const coords = tramo.geojson.coordinates
     return invertido ? [coords.at(-1), coords[0]] : [coords[0], coords.at(-1)]
   })
-  const coincide = (paradero, coordenadas) => distanciaMetros(paradero.geojson.coordinates, coordenadas) <= 35
+  const candidatos = (paradero, lado) => {
+    const distancias = extremos.map((extremo) => distanciaMetros(paradero.geojson.coordinates, extremo[lado]))
+    const tolerancia = distancias.some((distancia) => distancia <= 1) ? 1 : 35
+    return distancias.flatMap((distancia, indice) => distancia <= tolerancia ? [indice] : [])
+  }
+  const finales = new Set(candidatos(descenso, 1))
   const opciones = []
-  extremos.forEach(([inicio], i) => {
-    if (!coincide(abordaje, inicio)) return
-    for (let j = i; j < extremos.length; j++) {
-      if (j > i && distanciaMetros(extremos[j - 1][1], extremos[j][0]) > 35) break
-      if (coincide(descenso, extremos[j][1])) opciones.push(tramos.slice(i, j + 1))
+  for (const inicio of candidatos(abordaje, 0)) {
+    for (let fin = inicio; fin < extremos.length; fin++) {
+      if (fin > inicio && distanciaMetros(extremos[fin - 1][1], extremos[fin][0]) > 35) break
+      if (finales.has(fin)) opciones.push(tramos.slice(inicio, fin + 1))
     }
-  })
+  }
   return opciones.length === 1 ? opciones[0] : tramos
 }
 

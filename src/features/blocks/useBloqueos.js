@@ -3,11 +3,10 @@ import { leerTodas } from '../../lib/services/backend.js'
 import {
   consultarBloqueosActivos, crearBloqueo, liberarBloqueo, suscribirCambiosBloqueos,
 } from '../../lib/services/bloqueos.js'
-import { bloqueosDemo } from '../../lib/demo.js'
 
 export function useBloqueos(demo) {
   const [remoto, setRemoto] = useState({ estado: 'cargando', filas: [] })
-  const [simulados, setSimulados] = useState(() => demo ? bloqueosDemo() : [])
+  const [simulados, setSimulados] = useState(() => demo ? demo.bloqueosDemo() : [])
   const [ahora, setAhora] = useState(Date.now)
   const recargarActual = useRef(null)
   useEffect(() => {
