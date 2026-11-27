@@ -4,20 +4,25 @@ Base frontend en React y Vite para consultar el transporte público urbano de Pu
 
 ## Instalación y ejecución
 
-Usa Node.js 24.11 o posterior de la rama 24 y npm. Desde la raíz del proyecto, ejecuta:
+Cada integrante necesita acceso al repositorio, Git, Node.js 24.11 o posterior de la rama 24 y npm.
 
 ```sh
+git clone https://github.com/dennysanthoni/vaib-coding.git
+cd vaib-coding
 npm ci
-npm run dev
+cp .env.example .env.local
 ```
 
-Abre la URL local que muestra Vite. El mapa requiere acceso a internet para cargar las teselas de OpenStreetMap. En PowerShell, puedes usar `npm.cmd` si la política de ejecución bloquea `npm.ps1`.
+En PowerShell, usa `Copy-Item .env.example .env.local` para copiar la plantilla y `npm.cmd` si la política del sistema bloquea `npm.ps1`. Completa las variables y ejecuta `npm run dev`. Abre la URL que imprime Vite. Las teselas de OpenStreetMap requieren acceso a internet.
 
-## Supabase
+## Variables de entorno
 
-El mapa funciona sin Supabase. Para habilitar el cliente compartido, copia `.env.example` a `.env.local` y completa `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con los valores del proyecto. Reinicia Vite después de editar el archivo.
+| Variable | Valor |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL del proyecto Supabase. Cópiala del diálogo **Connect** del proyecto. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave publicable del mismo proyecto. Cópiala de **Settings → API Keys**. |
 
-Vite expone las variables `VITE_` en el navegador. Usa solo la URL y la clave publicable. Mantén las claves secretas y de servicio en el backend. El módulo `src/lib/supabase.js` exporta `null` cuando falta alguna de las dos variables.
+Usa `.env.local` para desarrollo y configura las variables equivalentes en Vercel. Reinicia Vite después de editar el archivo local. Las variables `VITE_` son visibles en el navegador. Reserva las claves secretas y de servicio para el backend. El mapa base sigue disponible cuando falta la configuración y muestra el estado de la consulta de demostración.
 
 ### Verificar la conexión
 
@@ -56,3 +61,17 @@ La compilación genera `dist/`. El comando `preview` sirve esa compilación de f
 La [migración inicial](supabase/migrations/001_initial_schema.sql) define el esquema compartido, los permisos y Realtime. Consulta el [procedimiento de revisión y aplicación](docs/DATABASE.md) y los [contratos de datos](docs/DATA_CONTRACTS.md). El [seed](supabase/seed.sql) contiene únicamente datos ficticios para desarrollo.
 
 Aplica las migraciones `001` y `002` en orden y carga el seed en un entorno de demostración para dibujar los recorridos en el mapa. Si el esquema todavía no está disponible, el mapa base seguirá visible con un aviso. Consulta los [ejemplos de uso de los servicios](docs/SERVICES.md).
+
+## Funcionalidades acordadas
+
+| Funcionalidad | Requisitos |
+| --- | --- |
+| F01 · Visualización | Mostrar los recorridos de combis y micros por número y color, usando tramos ordenados por sentido y los paraderos asociados. |
+| F02 · Consulta | Recibir origen y destino, buscar paraderos cercanos e identificar líneas directas con puntos de abordaje y descenso en el orden de viaje. |
+| F03 · Bloqueos | Permitir a operadores autorizados registrar y liberar bloqueos temporales. Un bloqueo afecta a todas las líneas del tramo y pierde vigencia al vencer. Los cambios se notifican mediante Realtime. |
+
+Los módulos comparten los [contratos de datos](docs/DATA_CONTRACTS.md) y los [servicios de transporte, autenticación, bloqueos y Realtime](docs/SERVICES.md).
+
+## Despliegue
+
+Sigue la [guía de despliegue en Vercel](docs/VERCEL.md) para preparar Supabase, importar el repositorio, configurar el entorno y validar la versión desplegada.

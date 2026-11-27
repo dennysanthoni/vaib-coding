@@ -178,3 +178,30 @@ feat: integrar servicios compartidos y validar conexión con Supabase
 
 Al finalizar, informa los archivos creados, las pruebas realizadas, el hash del commit, el estado de GitHub y las configuraciones pendientes.
 ```
+
+## Preparación para Vercel y entrega al equipo
+
+```text
+Finaliza el proyecto base PunoRuta Viva y prepáralo para su despliegue en Vercel y distribución al equipo.
+
+Realiza directamente las siguientes tareas:
+
+1. Verifica la conexión remota con Supabase y la disponibilidad de las tablas, vistas y funciones.
+2. Comprueba que el mapa cargue los recorridos de demostración desde Supabase.
+3. Configura el proyecto para su despliegue en Vercel.
+4. Documenta las variables de entorno necesarias.
+5. Prepara las instrucciones para que cada integrante pueda clonar, configurar y ejecutar el proyecto.
+6. Documenta los servicios compartidos y los requisitos de las tres funcionalidades acordadas.
+7. Ejecuta npm run build y npm run lint.
+8. Registra este prompt en docs/PROMPTS.md.
+9. Verifica que no existan credenciales sensibles en Git.
+10. Realiza un commit con el mensaje:
+
+chore: finalizar infraestructura base y preparar despliegue
+
+11. Ejecuta git push origin main.
+
+No desarrolles las funcionalidades finales ni modifiques el diseño provisional. No simules resultados exitosos si Supabase remoto todavía presenta errores.
+
+Al finalizar, proporciona el hash del commit, confirma el estado de GitHub e indica los pasos manuales pendientes para completar el despliegue en Vercel.
+```
