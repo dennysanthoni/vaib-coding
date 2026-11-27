@@ -66,3 +66,61 @@ No implementes todavía las funcionalidades finales. No realices commits ni desp
 
 Ejecuta directamente los cambios e informa los resultados.
 ```
+
+## Esquema de base de datos y contratos
+
+```text
+Continúa con la tercera etapa del proyecto PunoRuta Viva.
+
+Actúa como arquitecto de software y especialista en PostgreSQL y Supabase.
+
+Inspecciona el repositorio actual y construye el esquema de base de datos compartido para las tres funcionalidades acordadas:
+
+- F01: Visualización de recorridos de combis y micros por número y color.
+- F02: Consulta de origen y destino, identificando líneas cercanas y puntos de abordaje y descenso.
+- F03: Gestión de bloqueos temporales de vías por personal autorizado.
+
+Crea las siguientes tablas:
+
+- lineas
+- paraderos
+- linea_paraderos
+- tramos
+- bloqueos
+- perfiles
+
+Requisitos:
+
+1. Define claves primarias, foráneas, restricciones e índices.
+2. Utiliza estructuras geográficas compatibles con Leaflet.
+3. Permite que una vía bloqueada afecte a todas las líneas que utilizan esa vía.
+4. Permite consultas públicas sin autenticación.
+5. Restringe la gestión de bloqueos a operadores autorizados mediante Supabase Auth y RLS.
+6. Impide la autoasignación de permisos de operador.
+7. Configura explícitamente los permisos GRANT.
+8. Implementa el vencimiento de bloqueos mediante timestamps de PostgreSQL.
+9. Prepara Supabase Realtime para notificar cambios de bloqueos.
+10. Genera datos ficticios de demostración, claramente identificados.
+11. Define contratos de datos compartidos para los tres módulos.
+
+Genera los siguientes archivos:
+
+- supabase/migrations/001_initial_schema.sql
+- supabase/seed.sql
+- docs/DATABASE.md
+- docs/DATA_CONTRACTS.md
+
+Actualiza README.md y registra este prompt en docs/PROMPTS.md.
+
+No implementes todavía las interfaces finales.
+
+No ejecutes el SQL en Supabase remoto hasta que sea revisado.
+
+Ejecuta las comprobaciones disponibles y realiza un commit con el mensaje:
+
+feat: definir esquema de base de datos y contratos compartidos
+
+No realices push todavía.
+
+Al finalizar, explica las decisiones técnicas, relaciones entre tablas, resultados de las comprobaciones y pasos pendientes para ejecutar el SQL en Supabase.
+```

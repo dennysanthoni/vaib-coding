@@ -51,6 +51,8 @@ npm run preview
 
 La compilación genera `dist/`. El comando `preview` sirve esa compilación de forma local.
 
-## Pendientes de configuración
+## Base de datos y contratos
 
-Cuando se incorporen datos y operaciones, definir el esquema, las políticas de acceso por fila (RLS), los roles de personal autorizado y el vencimiento de bloqueos en el backend.
+La [migración inicial](supabase/migrations/001_initial_schema.sql) define el esquema compartido, los permisos y Realtime. Consulta el [procedimiento de revisión y aplicación](docs/DATABASE.md) y los [contratos de datos](docs/DATA_CONTRACTS.md). El [seed](supabase/seed.sql) contiene únicamente datos ficticios para desarrollo.
+
+La aplicación del SQL en Supabase queda pendiente de revisión.
