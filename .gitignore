@@ -1,0 +1,24 @@
+# Dependencies & build
+node_modules/
+dist/
+.vercel/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Local SQLite database (regenerated with seed_sqlite.py)
+backend/*.db
+backend/*.sqlite3
+
+# OSMnx / OSRM cache
+cache/
+scripts/.osrm_cache.json
