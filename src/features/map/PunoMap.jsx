@@ -1,10 +1,11 @@
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { posicion, posiciones } from './geometria.js'
+import PuntosMapa from './PuntosMapa.jsx'
 
 const punoCenter = [-15.8402, -70.0219]
 
-export default function PunoMap({ recorridos, paraderos, colores, children }) {
+export default function PunoMap({ recorridos, paraderos, colores, busqueda, recomendacion, children }) {
   return (
     <MapContainer center={punoCenter} zoom={14} className="h-full min-h-[52dvh] w-full">
       <TileLayer
@@ -29,6 +30,7 @@ export default function PunoMap({ recorridos, paraderos, colores, children }) {
           <Tooltip>{paradero.nombre}</Tooltip>
         </CircleMarker>
       ))}
+      <PuntosMapa busqueda={busqueda} recomendacion={recomendacion} />
       {children}
     </MapContainer>
   )
