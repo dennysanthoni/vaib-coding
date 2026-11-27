@@ -51,3 +51,10 @@ export async function consultarParaderosCercanos({ punto, radio_m, ...pagina }) 
     .order('distancia_m').order('paradero_id')
   return leerPagina(consulta, pagina)
 }
+
+export async function obtenerParaderosDeLineas(pagina = {}) {
+  const consulta = clienteSupabase().from('linea_paraderos')
+    .select('linea_id,sentido,orden,paradero_id,paradero:paraderos!inner(id,nombre,geojson,es_demo)')
+    .order('linea_id').order('sentido').order('orden')
+  return leerPagina(consulta, pagina)
+}

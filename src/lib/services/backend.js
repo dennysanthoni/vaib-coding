@@ -43,3 +43,12 @@ export async function leerPagina(consulta, { desde = 0, limite = 200, signal } =
   const pagina = consulta.range(desde, desde + limite - 1)
   return datosBackend(await (signal ? pagina.abortSignal(signal) : pagina))
 }
+
+export async function leerTodas(consulta, signal) {
+  const filas = []
+  while (true) {
+    const pagina = await consulta({ desde: filas.length, signal })
+    if (pagina.length === 0) return filas
+    filas.push(...pagina)
+  }
+}

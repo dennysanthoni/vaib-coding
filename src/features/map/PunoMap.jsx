@@ -1,57 +1,35 @@
-import { useEffect, useState } from 'react'
-import { MapContainer, Polyline, TileLayer, Tooltip } from 'react-leaflet'
+import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import { obtenerRecorridos } from '../../lib/services/transporte.js'
+import { posicion, posiciones } from './geometria.js'
 
 const punoCenter = [-15.8402, -70.0219]
 
-export default function PunoMap() {
-  const [demo, setDemo] = useState({ estado: 'cargando', filas: [] })
-
-  useEffect(() => {
-    const abort = new AbortController()
-    obtenerRecorridos({ soloDemo: true, signal: abort.signal })
-      .then((filas) => {
-        if (!abort.signal.aborted) setDemo({ estado: filas.length ? 'listo' : 'vacio', filas })
-      })
-      .catch((error) => {
-        if (!abort.signal.aborted) setDemo({ estado: 'error', filas: [], error })
-      })
-    return () => abort.abort()
-  }, [])
-
+export default function PunoMap({ recorridos, paraderos, colores, children }) {
   return (
-    <>
-      <MapContainer center={punoCenter} zoom={14} className="h-[65dvh] min-h-80 w-full">
-        <TileLayer
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          maxZoom={19}
-        />
-        {demo.filas.map(({ linea_id, sentido, orden, invertido, linea, tramo }) => {
-          const positions = tramo.geojson.coordinates.map(([longitud, latitud]) => [latitud, longitud])
-          if (invertido) positions.reverse()
-          return (
-            <Polyline
-              key={`${linea_id}-${sentido}-${orden}`}
-              positions={positions}
-              pathOptions={{
-                color: linea.color,
-                weight: linea.tipo === 'micro' ? 4 : 8,
-                dashArray: linea.tipo === 'micro' ? '8 6' : undefined,
-              }}
-            >
-              <Tooltip>{linea.numero} · {linea.nombre} (ficticio)</Tooltip>
-            </Polyline>
-          )
-        })}
-      </MapContainer>
-      <div className="border-t border-slate-300 bg-white px-4 py-3 text-sm text-slate-700" role="status">
-        {demo.estado === 'cargando' && 'Cargando recorridos de demostración…'}
-        {demo.estado === 'vacio' && 'No hay recorridos de demostración disponibles.'}
-        {demo.estado === 'error' && `No se pudieron cargar los recorridos. ${demo.error.message}`}
-        {demo.estado === 'listo' && 'Recorridos ficticios de demostración'}
-      </div>
-    </>
+    <MapContainer center={punoCenter} zoom={14} className="h-full min-h-[52dvh] w-full">
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        maxZoom={19}
+      />
+      {recorridos.map((fila) => (
+        <Polyline key={`${fila.linea_id}-${fila.sentido}-${fila.orden}`}
+          positions={posiciones(fila)}
+          pathOptions={{
+            color: fila.linea.color, weight: fila.linea.tipo === 'micro' ? 4 : 7,
+            dashArray: fila.linea.tipo === 'micro' ? '9 8' : undefined,
+            className: 'recorrido-linea', bubblingMouseEvents: true,
+          }}>
+          <Tooltip>{fila.linea.numero} · {fila.linea.nombre}</Tooltip>
+        </Polyline>
+      ))}
+      {paraderos.map(({ paradero, linea_id }) => (
+        <CircleMarker key={`${linea_id}-${paradero.id}`} center={posicion(paradero.geojson.coordinates)}
+          radius={5} pathOptions={{ color: colores.get(linea_id), fillColor: '#fff', fillOpacity: 1, className: 'paradero-linea' }}>
+          <Tooltip>{paradero.nombre}</Tooltip>
+        </CircleMarker>
+      ))}
+      {children}
+    </MapContainer>
   )
 }
