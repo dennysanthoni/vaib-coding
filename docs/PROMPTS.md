@@ -205,3 +205,72 @@ No desarrolles las funcionalidades finales ni modifiques el diseño provisional.
 
 Al finalizar, proporciona el hash del commit, confirma el estado de GitHub e indica los pasos manuales pendientes para completar el despliegue en Vercel.
 ```
+
+## Implementación de las tres funcionalidades
+
+```text
+Actúa como desarrollador full-stack senior. Continúa el proyecto existente PunoRuta Viva y construye una aplicación completamente funcional utilizando la infraestructura, los servicios y los contratos de datos existentes.
+
+Implementa exclusivamente las siguientes tres funcionalidades:
+
+## F01. Visualización de recorridos de combis y micros
+
+- Mostrar un mapa interactivo de Puno.
+- Dibujar los recorridos mediante polilíneas.
+- Identificar cada línea mediante su número y color.
+- Mostrar un listado de líneas disponibles.
+- Permitir seleccionar, mostrar y ocultar recorridos.
+- Mostrar los paraderos correspondientes a cada línea.
+
+## F02. Buscador de origen y destino
+
+- Incorporar un buscador con dos campos: origen y destino.
+- Permitir seleccionar ambos puntos directamente sobre el mapa.
+- Identificar los paraderos más cercanos.
+- Recomendar las líneas que permitan llegar al destino respetando el sentido del recorrido.
+- Mostrar dónde subir y dónde bajar.
+- Resaltar el recorrido recomendado en el mapa.
+- Considerar los bloqueos activos al recomendar líneas.
+- Informar cuando no exista un recorrido disponible.
+
+## F03. Gestión de bloqueos de vías
+
+- Incorporar acceso para personal autorizado mediante Supabase Auth.
+- Permitir seleccionar un tramo de vía directamente sobre el mapa.
+- Registrar el motivo y la duración del bloqueo.
+- Mostrar los tramos bloqueados en rojo.
+- Mostrar el tiempo restante del bloqueo.
+- Liberar automáticamente los bloqueos vencidos.
+- Permitir su liberación manual.
+- Actualizar los bloqueos mediante Supabase Realtime.
+- Impedir que ciudadanos no autorizados puedan crear o modificar bloqueos.
+
+## Diseño de interfaz
+
+Construye una interfaz moderna, profesional, intuitiva y adaptable a computadoras y celulares.
+
+El mapa debe ser el elemento principal de la aplicación. Utiliza un panel lateral para el buscador y las líneas disponibles, y un acceso diferenciado para los operadores.
+
+Evita interfaces genéricas, elementos decorativos innecesarios y funcionalidades ajenas al alcance.
+
+## Datos y funcionamiento
+
+Utiliza los servicios de Supabase existentes.
+
+Si las migraciones remotas todavía no están aplicadas, implementa un modo de demostración explícito utilizando los datos ficticios existentes en el seed, de manera que podamos probar las tres funcionalidades localmente.
+
+En modo demostración, identifica claramente los recorridos ficticios y las operaciones simuladas. No confundas este modo con el sistema real ni debilites las políticas de seguridad de Supabase.
+
+## Validación y Git
+
+- Comprueba las tres funcionalidades en el navegador.
+- Ejecuta npm run build y npm run lint.
+- Corrige los errores encontrados.
+- Registra este prompt en docs/PROMPTS.md.
+- Realiza commits independientes por cada funcionalidad completada.
+- Ejecuta git push origin main.
+
+No te limites a generar un plan. Implementa directamente las funcionalidades y deja la aplicación lista para probar.
+
+Al finalizar, informa qué funciona realmente, qué está simulado y qué configuraciones quedan pendientes.
+```

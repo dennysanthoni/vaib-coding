@@ -58,3 +58,7 @@ export async function obtenerParaderosDeLineas(pagina = {}) {
     .order('linea_id').order('sentido').order('orden')
   return leerPagina(consulta, pagina)
 }
+
+export async function obtenerTramos(pagina = {}) {
+  return leerPagina(clienteSupabase().from('tramos').select(camposTramo).order('id'), pagina)
+}

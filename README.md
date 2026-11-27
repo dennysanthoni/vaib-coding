@@ -1,6 +1,6 @@
 # PunoRuta Viva
 
-Base frontend en React y Vite para consultar el transporte público urbano de Puno. La vista inicial permite explorar el mapa de la ciudad con los controles de Leaflet.
+Base frontend en React y Vite para consultar el transporte público urbano de Puno. La aplicación muestra recorridos y paraderos, recomienda viajes directos y permite gestionar bloqueos temporales.
 
 ## Instalación y ejecución
 
@@ -39,12 +39,26 @@ Consulta la [referencia de errores de PostgREST](https://supabase.com/docs/guide
 
 | Carpeta | Responsabilidad |
 | --- | --- |
-| `src/features/map/` | Mapa interactivo y futuras capas de recorridos. |
+| `src/features/map/` | Mapa interactivo, recorridos y paraderos. |
 | `src/features/routes/` | Consulta por origen y destino y búsqueda de líneas cercanas. |
 | `src/features/blocks/` | Gestión y visualización de bloqueos de vías. |
 | `src/lib/services/` | Servicios de transporte, bloqueos, Realtime y autenticación. |
 
 Cada desarrollador puede trabajar en su módulo. `src/App.jsx` compone la interfaz y `src/index.css` carga Tailwind. Coordina allí la incorporación de nuevos módulos y mantén la lógica de cada función dentro de su carpeta.
+
+
+## Probar la aplicación
+
+Abre **Probar demostración** para usar el mismo catálogo ficticio que `supabase/seed.sql`. La aplicación empieza en modo conectado a Supabase y solo entra en demostración cuando lo eliges. En demostración, los cambios se guardan en memoria hasta salir del modo o recargar. La cuenta de operador simulada y sus operaciones no se envían a Supabase.
+
+1. Alterna **DEMO-01** y **DEMO-02** para ver sus recorridos y paraderos.
+2. Busca del **Paradero ficticio B** al **Paradero ficticio C**, escribiendo sus nombres o marcando ambos puntos. El buscador admite coordenadas en orden latitud, longitud y evalúa paraderos dentro de 350 m.
+3. Busca de **A** a **C** para comprobar el efecto del bloqueo inicial. Entra en **Acceso de operadores**, activa el operador simulado y libera ese bloqueo. Al volver al buscador aparecerá la recomendación.
+4. Marca un tramo desde el panel de operadores y registra un bloqueo de un minuto. Verifica el tramo rojo, el tiempo restante y la liberación al vencer o al pulsar **Liberar bloqueo**.
+
+En modo conectado, Auth y RLS controlan la escritura. Los bloqueos vigentes se actualizan mediante Realtime y el cliente consulta la vista periódicamente para recuperar eventos perdidos y detectar inicios programados. Un cierre vencido deja de afectar búsquedas sin eliminar su registro histórico.
+
+Las recomendaciones directas respetan el orden de los paraderos por sentido. Cuando los puntos de abordaje y descenso delimitan de forma inequívoca una secuencia continua de tramos, el mapa destaca esa secuencia y solo comprueba sus bloqueos. Si la geometría no permite delimitarla, se destaca y comprueba el sentido completo para evitar recomendar un recorrido posiblemente afectado.
 
 ## Comprobaciones
 
@@ -60,7 +74,7 @@ La compilación genera `dist/`. El comando `preview` sirve esa compilación de f
 
 La [migración inicial](supabase/migrations/001_initial_schema.sql) define el esquema compartido, los permisos y Realtime. Consulta el [procedimiento de revisión y aplicación](docs/DATABASE.md) y los [contratos de datos](docs/DATA_CONTRACTS.md). El [seed](supabase/seed.sql) contiene únicamente datos ficticios para desarrollo.
 
-Aplica las migraciones `001` y `002` en orden y carga el seed en un entorno de demostración para dibujar los recorridos en el mapa. Si el esquema todavía no está disponible, el mapa base seguirá visible con un aviso. Consulta los [ejemplos de uso de los servicios](docs/SERVICES.md).
+Aplica las migraciones `001` y `002` en orden. Para probar contra Supabase con datos ficticios, carga el seed en un entorno de demostración. Si el esquema todavía no está disponible, el mapa base seguirá visible con un aviso. Consulta los [ejemplos de uso de los servicios](docs/SERVICES.md).
 
 ## Funcionalidades acordadas
 

@@ -18,6 +18,7 @@ const sentidos = ['ida', 'vuelta']
 
 export const catalogoDemo = {
   lineas,
+  tramos,
   recorridos: [[0, 1], [0]].flatMap((indices, i) => indices.map((indice, orden) => ({
     linea_id: lineas[i].id, sentido: sentidos[i], orden: orden + 1, invertido: i === 1,
     tramo_id: tramos[indice].id, linea: lineas[i], tramo: tramos[indice],
@@ -26,4 +27,14 @@ export const catalogoDemo = {
     linea_id: lineas[i].id, sentido: sentidos[i], orden: orden + 1,
     paradero_id: paraderos[indice].id, paradero: paraderos[indice],
   }))),
+}
+
+export function bloqueosDemo(ahora = Date.now()) {
+  const fecha = (minutos) => new Date(ahora + minutos * 60_000).toISOString()
+  return [
+    { id: id(4, 1), tramo_id: tramos[0].id, motivo: 'Bloqueo ficticio de demostración',
+      inicia_en: fecha(-5), vence_en: fecha(120), creado_en: fecha(-5), liberado_en: null, es_demo: true },
+    { id: id(4, 2), tramo_id: tramos[1].id, motivo: 'Bloqueo ficticio ya vencido',
+      inicia_en: fecha(-120), vence_en: fecha(-60), creado_en: fecha(-120), liberado_en: null, es_demo: true },
+  ]
 }

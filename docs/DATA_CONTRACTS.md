@@ -18,7 +18,7 @@ Agrupa por línea y sentido y ordena los tramos por `orden`. Invierte las coorde
 
 La entrada compartida es `{ origen, destino, radio_m }`, con `origen` y `destino` como geometrías GeoJSON Point y `radio_m` como número positivo en metros. Para cada punto, el servicio `consultarParaderosCercanos({ punto, radio_m })` llama a `paraderos_cercanos` y devuelve `{ paradero_id, nombre, geojson, es_demo, distancia_m }` por fila, ordenada por distancia y UUID. La RPC usa `ST_DWithin` y `ST_Distance` sobre geography, con distancias en metros.
 
-Una coincidencia directa contiene `{ linea_id, sentido, abordaje, descenso }`. Cada punto contiene `{ paradero_id, orden, distancia_m }`. El abordaje debe preceder al descenso dentro de la misma línea y sentido. Conserva el orden al evaluar paraderos repetidos. Una lista vacía significa que no se encontraron coincidencias dentro del radio. La combinación de paraderos para encontrar coincidencias directas queda para F02.
+Una coincidencia directa contiene `{ linea_id, sentido, abordaje, descenso }`. Cada punto contiene `{ paradero_id, orden, distancia_m }`. El abordaje debe preceder al descenso dentro de la misma línea y sentido. Conserva el orden al evaluar paraderos repetidos. Una lista vacía significa que no se encontraron coincidencias dentro del radio. F02 combina los resultados de cercanía con `linea_paraderos` y comprueba sus tramos contra `bloqueos_activos` antes de recomendar.
 
 ## F03 · Bloqueos
 

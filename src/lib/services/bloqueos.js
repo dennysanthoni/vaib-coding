@@ -1,4 +1,4 @@
-import { BackendError, clienteSupabase, leerPagina } from './backend.js'
+import { BackendError, clienteSupabase, datosBackend, leerPagina } from './backend.js'
 
 export async function consultarBloqueosActivos({ tramoId, ...pagina } = {}) {
   let consulta = clienteSupabase().from('bloqueos_activos')
@@ -35,4 +35,17 @@ export function suscribirCambiosBloqueos(alCambiar, { alEstado, alError } = {}) 
     activo = false
     await cliente.removeChannel(canal)
   }
+}
+
+export async function crearBloqueo({ tramo_id, motivo, vence_en }) {
+  return datosBackend(await clienteSupabase().from('bloqueos')
+    .insert({ tramo_id, motivo, vence_en }).select('id').single())
+}
+
+export async function liberarBloqueo(id) {
+  const fila = datosBackend(await clienteSupabase().from('bloqueos')
+    .update({ liberado_en: new Date().toISOString() }).eq('id', id)
+    .select('id,liberado_en').maybeSingle())
+  if (!fila) throw new BackendError('El bloqueo ya no puede liberarse. Comprueba su estado y tus permisos.', { tipo: 'acceso' })
+  return fila
 }
